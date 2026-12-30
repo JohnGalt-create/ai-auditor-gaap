@@ -48,7 +48,10 @@ if uploaded_file:
     data_str = df.to_string(index=False)
 
     # --- AI ANALYSIS ---
-    client = OpenAI(api_key=st.secrets["OPENAI_API_KEY"])
+    client = OpenAI(
+    api_key=st.secrets["GROQ_API_KEY"],
+    base_url="https://api.groq.com/openai/v1"
+)
 
     with st.spinner("Analyzing for GAAP compliance issues..."):
         prompt = f"""
@@ -66,16 +69,16 @@ if uploaded_file:
         - Confidence level (Low / Medium / High)
         """
 
-        # --- API call using GPT-4o-mini only ---
+        # --- API call using Groq ---
         try:
             response = client.chat.completions.create(
-                model="gpt-4o-mini",
+                model="llama-3.3-70b-versatile",
                 messages=[{"role": "user", "content": prompt}],
                 timeout=60
             )
             findings = response.choices[0].message.content
         except Exception as e:
-            st.error("⚠️ OpenAI API error: " + str(e))
+            st.error("⚠️ Groq API error: " + str(e))
             st.info("Try again later or check your API key and usage limits.")
             st.stop()
 
