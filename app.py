@@ -1,5 +1,6 @@
 import streamlit as st
 import pandas as pd
+from xml.sax.saxutils import escape
 from openai import OpenAI
 from io import BytesIO
 from reportlab.lib.pagesizes import letter
@@ -31,7 +32,7 @@ def generate_pdf(report_text):
 
     for paragraph in report_text.split("\n"):
         if paragraph.strip():
-            story.append(Paragraph(paragraph.strip(), styles["Normal"]))
+            story.append(Paragraph(escape(paragraph.strip()), styles["Normal"]))
             story.append(Spacer(1, 6))
 
     doc.build(story)
